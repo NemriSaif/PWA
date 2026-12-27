@@ -243,30 +243,34 @@ export const DailyAssignments = ({
             <Text css={{ fontSize: '$sm', color: '$accents7' }}>Today&apos;s Assignments</Text>
           </Card>
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
-          <Card css={{ p: '$10', w: '100%', borderColor: '$primary' }}>
-            <Text h4 css={{ m: 0, color: '$primary' }}>
-              {stats.totalPersonnelCost.toFixed(2)} TND
-            </Text>
-            <Text css={{ fontSize: '$sm', color: '$accents7' }}>Personnel Costs Today</Text>
-          </Card>
-        </Grid>
-        <Grid xs={12} sm={6} md={3}>
-          <Card css={{ p: '$10', w: '100%', borderColor: '$warning' }}>
-            <Text h4 css={{ m: 0, color: '$warning' }}>
-              {stats.totalFuelCost.toFixed(2)} TND
-            </Text>
-            <Text css={{ fontSize: '$sm', color: '$accents7' }}>Fuel Costs Today</Text>
-          </Card>
-        </Grid>
-        <Grid xs={12} sm={6} md={3}>
-          <Card css={{ p: '$10', w: '100%', borderColor: '$success' }}>
-            <Text h4 css={{ m: 0, color: '$success' }}>
-              {stats.totalCost.toFixed(2)} TND
-            </Text>
-            <Text css={{ fontSize: '$sm', color: '$accents7' }}>Total Costs Today</Text>
-          </Card>
-        </Grid>
+        {!readOnly && (
+          <>
+            <Grid xs={12} sm={6} md={3}>
+              <Card css={{ p: '$10', w: '100%', borderColor: '$primary' }}>
+                <Text h4 css={{ m: 0, color: '$primary' }}>
+                  {stats.totalPersonnelCost.toFixed(2)} TND
+                </Text>
+                <Text css={{ fontSize: '$sm', color: '$accents7' }}>Personnel Costs Today</Text>
+              </Card>
+            </Grid>
+            <Grid xs={12} sm={6} md={3}>
+              <Card css={{ p: '$10', w: '100%', borderColor: '$warning' }}>
+                <Text h4 css={{ m: 0, color: '$warning' }}>
+                  {stats.totalFuelCost.toFixed(2)} TND
+                </Text>
+                <Text css={{ fontSize: '$sm', color: '$accents7' }}>Fuel Costs Today</Text>
+              </Card>
+            </Grid>
+            <Grid xs={12} sm={6} md={3}>
+              <Card css={{ p: '$10', w: '100%', borderColor: '$success' }}>
+                <Text h4 css={{ m: 0, color: '$success' }}>
+                  {stats.totalCost.toFixed(2)} TND
+                </Text>
+                <Text css={{ fontSize: '$sm', color: '$accents7' }}>Total Costs Today</Text>
+              </Card>
+            </Grid>
+          </>
+        )}
       </Grid.Container>
 
       {/* Header */}
@@ -365,24 +369,28 @@ export const DailyAssignments = ({
                 >
                   <Text b size="$xs">WORK SITE{getSortIndicator('chantier')}</Text>
                 </th>
-                <th 
-                  style={{ padding: '12px 16px', textAlign: 'left', cursor: 'pointer', userSelect: 'none' }}
-                  onClick={() => handleSort('personnel')}
-                >
-                  <Text b size="$xs">PERSONNEL{getSortIndicator('personnel')}</Text>
-                </th>
+                {!readOnly && (
+                  <th 
+                    style={{ padding: '12px 16px', textAlign: 'left', cursor: 'pointer', userSelect: 'none' }}
+                    onClick={() => handleSort('personnel')}
+                  >
+                    <Text b size="$xs">PERSONNEL{getSortIndicator('personnel')}</Text>
+                  </th>
+                )}
                 <th 
                   style={{ padding: '12px 16px', textAlign: 'left', cursor: 'pointer', userSelect: 'none' }}
                   onClick={() => handleSort('vehicles')}
                 >
                   <Text b size="$xs">VEHICLES{getSortIndicator('vehicles')}</Text>
                 </th>
-                <th 
-                  style={{ padding: '12px 16px', textAlign: 'left', cursor: 'pointer', userSelect: 'none' }}
-                  onClick={() => handleSort('totalCost')}
-                >
-                  <Text b size="$xs">TOTAL COST{getSortIndicator('totalCost')}</Text>
-                </th>
+                {!readOnly && (
+                  <th 
+                    style={{ padding: '12px 16px', textAlign: 'left', cursor: 'pointer', userSelect: 'none' }}
+                    onClick={() => handleSort('totalCost')}
+                  >
+                    <Text b size="$xs">TOTAL COST{getSortIndicator('totalCost')}</Text>
+                  </th>
+                )}
                 {!readOnly && (
                   <th style={{ padding: '12px 16px', textAlign: 'center' }}>
                     <Text b size="$xs">ACTIONS</Text>
@@ -407,19 +415,23 @@ export const DailyAssignments = ({
                   <td style={{ padding: '12px 16px' }}>
                     <Text b>{getChantierName(assignment.chantier)}</Text>
                   </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <Badge color="primary" variant="flat">
-                      {assignment.personnelAssignments?.length || 0} workers
-                    </Badge>
-                  </td>
+                  {!readOnly && (
+                    <td style={{ padding: '12px 16px' }}>
+                      <Badge color="primary" variant="flat">
+                        {assignment.personnelAssignments?.length || 0} workers
+                      </Badge>
+                    </td>
+                  )}
                   <td style={{ padding: '12px 16px' }}>
                     <Badge color="warning" variant="flat">
                       {assignment.vehiculeAssignments?.length || 0} vehicles
                     </Badge>
                   </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <Text b color="success">{(assignment.totalCost || 0).toFixed(2)} TND</Text>
-                  </td>
+                  {!readOnly && (
+                    <td style={{ padding: '12px 16px' }}>
+                      <Text b color="success">{(assignment.totalCost || 0).toFixed(2)} TND</Text>
+                    </td>
+                  )}
                   {!readOnly && (
                     <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                       <Flex css={{ gap: '$2', justifyContent: 'center' }}>
@@ -479,27 +491,31 @@ export const DailyAssignments = ({
                         {new Date(assignment.date).toLocaleDateString('en-GB')}
                       </Text>
                     </Box>
-                    <Badge color="success" variant="flat">
-                      {(assignment.totalCost || 0).toFixed(0)} TND
-                    </Badge>
+                    {!readOnly && (
+                      <Badge color="success" variant="flat">
+                        {(assignment.totalCost || 0).toFixed(0)} TND
+                      </Badge>
+                    )}
                   </Flex>
 
                   {/* Details */}
                   <Flex direction="column" css={{ gap: '$3' }}>
-                    <Flex align="center" css={{ gap: '$2' }}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                      </svg>
-                      <Text size="$sm">
-                        <Text b span>{assignment.personnelAssignments?.length || 0}</Text> Personnel
-                      </Text>
-                      <Text size="$xs" color="$accents7">
-                        ({(assignment.totalPersonnelCost || 0).toFixed(0)} TND)
-                      </Text>
-                    </Flex>
+                    {!readOnly && (
+                      <Flex align="center" css={{ gap: '$2' }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                          <circle cx="9" cy="7" r="4"/>
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <Text size="$sm">
+                          <Text b span>{assignment.personnelAssignments?.length || 0}</Text> Personnel
+                        </Text>
+                        <Text size="$xs" color="$accents7">
+                          ({(assignment.totalPersonnelCost || 0).toFixed(0)} TND)
+                        </Text>
+                      </Flex>
+                    )}
                     <Flex align="center" css={{ gap: '$2' }}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <rect x="1" y="3" width="15" height="13"/>
@@ -510,9 +526,11 @@ export const DailyAssignments = ({
                       <Text size="$sm">
                         <Text b span>{assignment.vehiculeAssignments?.length || 0}</Text> Vehicles
                       </Text>
-                      <Text size="$xs" color="$accents7">
-                        ({(assignment.totalFuelCost || 0).toFixed(0)} TND)
-                      </Text>
+                      {!readOnly && (
+                        <Text size="$xs" color="$accents7">
+                          ({(assignment.totalFuelCost || 0).toFixed(0)} TND)
+                        </Text>
+                      )}
                     </Flex>
                   </Flex>
 

@@ -8,12 +8,12 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from '../user/schemas/user.schema';
 
 @Controller('personnel')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.MANAGER)
 export class PersonnelController {
   constructor(private readonly personnelService: PersonnelService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.MANAGER)
   create(@Body() createPersonnelDto: CreatePersonnelDto) {
     return this.personnelService.create(createPersonnelDto);
   }
@@ -24,7 +24,6 @@ export class PersonnelController {
   }
 
   @Get('me')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.PERSONNEL)
   getMyProfile(@Req() req: any) {
     return this.personnelService.findByUserId(req.user._id);
@@ -36,15 +35,11 @@ export class PersonnelController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.MANAGER)
   update(@Param('id') id: string, @Body() updatePersonnelDto: UpdatePersonnelDto) {
     return this.personnelService.update(id, updatePersonnelDto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.MANAGER)
   remove(@Param('id') id: string) {
     return this.personnelService.remove(id);
   }

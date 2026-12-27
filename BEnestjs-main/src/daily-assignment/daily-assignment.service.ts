@@ -126,15 +126,13 @@ export class DailyAssignmentService {
       throw new NotFoundException('Personnel profile not found for this user');
     }
 
-    // Find all assignments that include this personnel
+    // Workers never receive coworkers' records, pay or the site's costs
     return this.dailyAssignmentModel
-      .find({
-        'personnelAssignments.personnel': personnel._id
-      })
-      .populate('chantier')
-      .populate('personnelAssignments.personnel')
-      .populate('vehiculeAssignments.vehicule')
-      .populate('fuelCosts.vehicule')
+      .find(
+        { 'personnelAssignments.personnel': personnel._id },
+        'date chantier vehiculeAssignments',
+      )
+      .populate('chantier', 'name location startDate endDate note')
       .sort({ date: -1 })
       .exec();
   }

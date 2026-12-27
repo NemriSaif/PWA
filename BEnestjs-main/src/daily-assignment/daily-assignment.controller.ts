@@ -8,12 +8,12 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from '../user/schemas/user.schema';
 
 @Controller('daily-assignment')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.MANAGER)
 export class DailyAssignmentController {
   constructor(private readonly dailyAssignmentService: DailyAssignmentService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.MANAGER)
   create(@Body() createDto: CreateDailyAssignmentDto) {
     return this.dailyAssignmentService.create(createDto);
   }
@@ -35,7 +35,6 @@ export class DailyAssignmentController {
   }
 
   @Get('my-assignments')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.PERSONNEL)
   getMyAssignments(@Req() req: any) {
     return this.dailyAssignmentService.findByPersonnelUserId(req.user._id);

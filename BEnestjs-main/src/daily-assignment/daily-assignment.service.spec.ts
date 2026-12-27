@@ -30,8 +30,9 @@ describe('DailyAssignmentService my assignments', () => {
   const phoneWorker = { _id: new Types.ObjectId() };
   const linkedWorker = { _id: new Types.ObjectId(), userId: accountId };
   const workers: object[] = [phoneWorker, linkedWorker];
-  const phoneAssignment = { worker: phoneWorker._id };
-  const linkedAssignment = { worker: linkedWorker._id };
+  const phoneAssignment = { worker: phoneWorker._id, chantier: 'Bridge' };
+  const linkedAssignment = { worker: linkedWorker._id, chantier: 'School' };
+  const managerOnly = { personnelAssignments: [{ salary: 50 }], totalCost: 50 };
   let service: DailyAssignmentService;
 
   const matches = (worker: object, filter: any): boolean =>
@@ -41,6 +42,13 @@ describe('DailyAssignmentService my assignments', () => {
           ([key, value]) => String(worker[key]) === String(value),
         );
 
+  const pick = (assignment: object, fields: string) =>
+    Object.fromEntries(
+      Object.entries(assignment).filter(([key]) =>
+        fields.split(' ').includes(key),
+      ),
+    );
+
   const personnelModel = {
     findOne: (filter: object) => ({
       exec: async () =>
@@ -49,14 +57,17 @@ describe('DailyAssignmentService my assignments', () => {
   };
 
   const dailyAssignmentModel = {
-    find: (filter: any) => {
+    find: (filter: any, fields: string) => {
       const query = {
         populate: () => query,
         sort: () => query,
         exec: async () =>
-          [phoneAssignment, linkedAssignment].filter(
-            ({ worker }) => worker === filter['personnelAssignments.personnel'],
-          ),
+          [phoneAssignment, linkedAssignment]
+            .filter(
+              ({ worker }) =>
+                worker === filter['personnelAssignments.personnel'],
+            )
+            .map((assignment) => pick({ ...assignment, ...managerOnly }, fields)),
       };
       return query;
     },
@@ -82,7 +93,7 @@ describe('DailyAssignmentService my assignments', () => {
       phoneWorker._id.toHexString(),
     );
 
-    expect(assignments).toEqual([phoneAssignment]);
+    expect(assignments).toEqual([{ chantier: 'Bridge' }]);
   });
 
   it('lists the assignments of the worker linked to a user account', async () => {
@@ -90,6 +101,6 @@ describe('DailyAssignmentService my assignments', () => {
       accountId.toHexString(),
     );
 
-    expect(assignments).toEqual([linkedAssignment]);
+    expect(assignments).toEqual([{ chantier: 'School' }]);
   });
 });

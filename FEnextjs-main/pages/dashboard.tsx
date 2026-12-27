@@ -61,10 +61,7 @@ const Dashboard: NextPage = () => {
           });
         } else if (userRole === 'fournisseur') {
           // Suppliers see their stock and orders; for dashboard show stock count & low stock
-          const [stock, assignments] = await Promise.all([
-            offlineGet('/stock', 'stock'),
-            offlineGet('/daily-assignment', 'daily-assignment').catch(() => []),
-          ]);
+          const stock = await offlineGet('/stock', 'stock');
 
           const lowStockCount = stock.filter((item: any) => 
             item.minQuantity && item.quantity <= item.minQuantity
