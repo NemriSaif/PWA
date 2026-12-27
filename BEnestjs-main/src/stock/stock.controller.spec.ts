@@ -100,6 +100,60 @@ describe('StockController ownership', () => {
   });
 });
 
+describe('StockController item access', () => {
+  const owner = { _id: new Types.ObjectId(), role: UserRole.FOURNISSEUR };
+  const query = {
+    populate: () => query,
+    exec: async () => ({ name: 'Cement', owner }),
+  };
+  let controller: StockController;
+
+  beforeEach(async () => {
+    owner.role = UserRole.FOURNISSEUR;
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [StockController],
+      providers: [
+        StockService,
+        {
+          provide: getModelToken(Stock.name),
+          useValue: { findById: () => query },
+        },
+      ],
+    }).compile();
+
+    controller = module.get<StockController>(StockController);
+  });
+
+  const openAs = (role: UserRole, _id = new Types.ObjectId()) =>
+    controller.findOne('item-1', { user: { _id, role } });
+
+  it('opens an item for its owner', async () => {
+    const item = await openAs(UserRole.FOURNISSEUR, owner._id);
+
+    expect(item.name).toBe('Cement');
+  });
+
+  it("opens a supplier's item for a manager", async () => {
+    const item = await openAs(UserRole.MANAGER);
+
+    expect(item.name).toBe('Cement');
+  });
+
+  it("refuses another supplier's item with 403", async () => {
+    await expect(openAs(UserRole.FOURNISSEUR)).rejects.toMatchObject({
+      status: 403,
+    });
+  });
+
+  it("refuses another manager's item with 403", async () => {
+    owner.role = UserRole.MANAGER;
+
+    await expect(openAs(UserRole.MANAGER)).rejects.toMatchObject({
+      status: 403,
+    });
+  });
+});
+
 describe('StockController supplier stock list access', () => {
   let app: INestApplication<App>;
   let signedInRole: UserRole;

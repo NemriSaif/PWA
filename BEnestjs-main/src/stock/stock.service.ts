@@ -54,15 +54,23 @@ export class StockService {
     return suppliers.filter((stock: any) => stock.owner?.role === UserRole.FOURNISSEUR);
   }
 
-  async findOne(id: string): Promise<Stock> {
+  async findOne(id: string, userId: string, userRole: UserRole): Promise<Stock> {
     const stock = await this.stockModel
       .findById(id)
       .populate('chantier')
-      .populate('owner', 'name email company')
+      .populate('owner', 'name email company role')
       .exec();
     if (!stock) {
       throw new NotFoundException(`Stock with ID ${id} not found`);
     }
+
+    const owner = stock.owner as any;
+    const isOwn = String(owner?._id) === userId.toString();
+    const isSupplierOffer = userRole === UserRole.MANAGER && owner?.role === UserRole.FOURNISSEUR;
+    if (!isOwn && !isSupplierOffer) {
+      throw new ForbiddenException('You can only view your own stock items');
+    }
+
     return stock;
   }
 

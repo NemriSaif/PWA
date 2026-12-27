@@ -19,6 +19,7 @@ import { UserRole } from '../user/schemas/user.schema';
 
 @Controller('order')
 @UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.MANAGER, UserRole.FOURNISSEUR)
 export class OrderController {
   constructor(private readonly orderService: OrderService) {}
 

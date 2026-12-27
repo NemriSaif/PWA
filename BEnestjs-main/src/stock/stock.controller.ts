@@ -19,6 +19,7 @@ import { UserRole } from '../user/schemas/user.schema';
 
 @Controller('stock')
 @UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.MANAGER, UserRole.FOURNISSEUR)
 export class StockController {
   constructor(private readonly stockService: StockService) {}
 
@@ -40,8 +41,8 @@ export class StockController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.stockService.findOne(id);
+  findOne(@Param('id') id: string, @Request() req) {
+    return this.stockService.findOne(id, req.user._id, req.user.role);
   }
 
   @Patch(':id')
