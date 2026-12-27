@@ -9,6 +9,7 @@ import {NotificationsDropdown} from './notifications-dropdown';
 import {UserDropdown} from './user-dropdown';
 import { InstallPWA } from '../install-pwa/InstallPWA';
 import { useRouter } from 'next/router';
+import { endSession } from '../../utils/auth';
 
 interface Props {
    children: React.ReactNode;
@@ -17,13 +18,7 @@ interface Props {
 export const NavbarWrapper = ({children}: Props) => {
    const router = useRouter();
 
-   const handleLogout = () => {
-      // Clear authentication data
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      // Redirect to login page
-      router.push('/login');
-   };
+   const handleLogout = () => endSession().finally(() => router.push('/login'));
 
    return (
       <Box

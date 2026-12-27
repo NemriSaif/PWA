@@ -2,6 +2,7 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import { saveToOfflineStorage, getFromOfflineStorage, isOnline, getStoreName } from './offlineStorage';
 import { addToQueue } from './offlineQueue';
+import { endSession, getUserFromStorage } from './auth';
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
@@ -38,9 +39,7 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       // Token expired or invalid - redirect to login
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        window.location.href = '/login';
+        endSession().finally(() => { window.location.href = '/login'; });
       }
     }
     return Promise.reject(error);
@@ -50,9 +49,10 @@ apiClient.interceptors.response.use(
 // Offline-aware GET request
 export const offlineGet = async <T = any>(
   endpoint: string,
-  entityType: 'chantier' | 'personnel' | 'vehicule' | 'daily-assignment' | 'stock' | 'order'
+  entityType: 'chantier' | 'personnel' | 'vehicule' | 'daily-assignment' | 'stock' | 'supplier-stock' | 'order'
 ): Promise<T[]> => {
   const storeName = getStoreName(entityType);
+  const userId = getUserFromStorage()?._id;
 
   try {
     if (isOnline()) {
@@ -60,8 +60,10 @@ export const offlineGet = async <T = any>(
       const response = await apiClient.get<T[]>(endpoint);
       const data = response.data;
       
-      // Save to offline storage
-      await saveToOfflineStorage(storeName, data);
+      // The user may have signed out while the answer was on its way
+      if (getUserFromStorage()?._id === userId) {
+        await saveToOfflineStorage(storeName, data);
+      }
       
       return data;
     } else {
@@ -71,6 +73,9 @@ export const offlineGet = async <T = any>(
       return cachedData as T[];
     }
   } catch (error: any) {
+    // A refusal is an answer, a saved copy must not hide it
+    if (error.response?.status < 500) throw error;
+
     // Network error: fallback to cache
     console.warn(`⚠️ Network error, loading ${entityType} from cache`, error.message);
     const cachedData = await getFromOfflineStorage(storeName);

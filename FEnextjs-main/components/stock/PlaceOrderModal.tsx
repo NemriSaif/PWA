@@ -33,7 +33,7 @@ export const PlaceOrderModal = ({ visible, closeHandler, onOrderPlaced }: any) =
   const fetchSuppliersStock = async () => {
     try {
       setLoading(true);
-      const data = await offlineGet<Stock>('/stock/suppliers/all', 'stock');
+      const data = await offlineGet<Stock>('/stock/suppliers/all', 'supplier-stock');
       setSuppliersStock(data);
     } catch (error: any) {
       console.error('Error fetching suppliers stock:', error.message);

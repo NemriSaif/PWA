@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Text, Input, Button, Loading, Link, Spacer } from '@nextui-org/react';
 import { Box } from '../components/styles/box';
 import { useRouter } from 'next/router';
+import { startSession } from '../utils/auth';
 
 const Login: NextPage = () => {
   const router = useRouter();
@@ -32,7 +33,6 @@ const Login: NextPage = () => {
         throw new Error(data.message || 'Login failed');
       }
       
-      // Store token and user info
       // Normalize the user data to match frontend expectations
       const normalizedUser = {
         _id: data.user.id || data.user._id, // Backend might return 'id' or '_id'
@@ -43,8 +43,7 @@ const Login: NextPage = () => {
         company: data.user.company,
       };
 
-      localStorage.setItem('token', data.access_token);
-      localStorage.setItem('user', JSON.stringify(normalizedUser));
+      await startSession(data.access_token, normalizedUser);
 
       // Redirect based on role
       const role = normalizedUser.role;

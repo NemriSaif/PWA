@@ -2,14 +2,14 @@
 // This handles caching API responses in IndexedDB for offline access
 
 const DB_NAME = 'GMS_Offline_DB';
-const DB_VERSION = 5; // Incremented to add orders store
+const DB_VERSION = 6; // Incremented to add the suppliers' stock
 const STORES = {
   workSites: 'worksites',
   personnel: 'personnel',
   vehicles: 'vehicles',
   dailyAssignments: 'dailyassignments',
-  suppliers: 'suppliers',
   stock: 'stock',
+  supplierStock: 'supplierstock',
   orders: 'orders',
   pendingOperations: 'pending_operations', // NEW: Queue for offline changes
 };
@@ -84,19 +84,33 @@ export const getFromOfflineStorage = async (storeName: string): Promise<any[]> =
   }
 };
 
+// Queued changes stay, they carry their owner's id
+export const clearSavedLists = async (): Promise<void> => {
+  const lists = Object.values(STORES).filter(name => name !== STORES.pendingOperations);
+  const db = await initDB();
+  const transaction = db.transaction(lists, 'readwrite');
+  lists.forEach(name => transaction.objectStore(name).clear());
+
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+  });
+};
+
 // Check if online
 export const isOnline = () => {
   return navigator.onLine;
 };
 
 // Get store name for different entity types
-export const getStoreName = (entityType: 'chantier' | 'personnel' | 'vehicule' | 'daily-assignment' | 'stock' | 'order') => {
+export const getStoreName = (entityType: 'chantier' | 'personnel' | 'vehicule' | 'daily-assignment' | 'stock' | 'supplier-stock' | 'order') => {
   const mapping: Record<string, string> = {
     'chantier': STORES.workSites,
     'personnel': STORES.personnel,
     'vehicule': STORES.vehicles,
     'daily-assignment': STORES.dailyAssignments,
     'stock': STORES.stock,
+    'supplier-stock': STORES.supplierStock,
     'order': STORES.orders,
   };
   return mapping[entityType] || STORES.workSites;

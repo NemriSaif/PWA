@@ -18,6 +18,7 @@ A web app for companies that run work sites. Managers see who works where today,
 
 - The main lists are stored in the browser (IndexedDB), so they stay readable.
 - A change made offline waits in a queue. When the connection is back, the app sends the queue in the order the changes were made, for the user who made them.
+- Signing out removes the stored lists from the device. Waiting changes stay until their owner signs in again.
 - The manager's list of suppliers is the exception. Changing it needs a connection.
 
 ## Run it

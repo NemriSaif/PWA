@@ -1,3 +1,5 @@
+import { clearSavedLists } from './offlineStorage';
+
 export type UserRole = 'manager' | 'fournisseur' | 'personnel';
 
 export interface User {
@@ -8,6 +10,19 @@ export interface User {
   phone?: string;
   company?: string;
 }
+
+export const startSession = async (token: string, user: User): Promise<void> => {
+  // The last person on this device may have left without signing out
+  await clearSavedLists();
+  localStorage.setItem('token', token);
+  localStorage.setItem('user', JSON.stringify(user));
+};
+
+export const endSession = async (): Promise<void> => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  await clearSavedLists();
+};
 
 export const getUserFromStorage = (): User | null => {
   if (typeof window === 'undefined') return null;

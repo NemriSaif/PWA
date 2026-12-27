@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Card, Text, Input, Button, Loading, Link, Spacer } from '@nextui-org/react';
 import { Box } from '../components/styles/box';
 import { useRouter } from 'next/router';
+import { startSession } from '../utils/auth';
 
 const Signup: NextPage = () => {
   const router = useRouter();
@@ -61,9 +62,7 @@ const Signup: NextPage = () => {
         throw new Error(data.message || 'Registration failed');
       }
       
-      // Store token and user info
-      localStorage.setItem('token', data.access_token);
-      localStorage.setItem('user', JSON.stringify({ ...data.user, _id: data.user.id }));
+      await startSession(data.access_token, { ...data.user, _id: data.user.id });
 
       // Redirect to dashboard
       router.push('/dashboard');
