@@ -1,12 +1,10 @@
 import {Popover, Navbar, Badge, Text, Card} from '@nextui-org/react';
 import React, { useEffect, useState } from 'react';
 import {NotificationIcon} from '../icons/navbar/notificationicon';
-import axios from 'axios';
 import { useRouter } from 'next/router';
 import { Box } from '../styles/box';
 import { getUserRole } from '../../utils/auth';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { offlineGet } from '../../utils/apiClient';
 
 export const NotificationsDropdown = () => {
    const router = useRouter();
@@ -24,8 +22,8 @@ export const NotificationsDropdown = () => {
 
       const fetchLowStock = async () => {
          try {
-            const response = await axios.get(`${API_URL}/stock`);
-            const low = response.data.filter((item: any) => 
+            const stock = await offlineGet('/stock', 'stock');
+            const low = stock.filter((item: any) =>
                item.minQuantity && item.quantity <= item.minQuantity
             );
             setLowStockItems(low);
