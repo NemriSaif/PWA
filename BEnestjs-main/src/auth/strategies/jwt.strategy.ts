@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { User } from '../../user/schemas/user.schema';
+import { User, UserRole } from '../../user/schemas/user.schema';
 import { Personnel } from '../../personnel/schemas/personnel.schema';
 
 @Injectable()
@@ -21,8 +21,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: any) {
     // Check if this is a personnel login
-    if (payload.role === 'PERSONNEL' || payload.personnelId) {
-      const personnel = await this.personnelModel.findById(payload.personnelId || payload.sub);
+    if (payload.personnelId) {
+      const personnel = await this.personnelModel.findById(payload.personnelId);
       if (!personnel) {
         throw new UnauthorizedException('Personnel not found');
       }
@@ -32,7 +32,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         id: personnel._id,
         email: personnel.phone,
         name: personnel.name,
-        role: 'PERSONNEL',
+        role: UserRole.PERSONNEL,
         phone: personnel.phone,
         cin: personnel.cin,
       };

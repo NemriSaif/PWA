@@ -27,7 +27,7 @@ export class PersonnelController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.PERSONNEL)
   getMyProfile(@Req() req: any) {
-    return this.personnelService.findByUserId(req.user.userId);
+    return this.personnelService.findByUserId(req.user._id);
   }
 
   @Get(':id')

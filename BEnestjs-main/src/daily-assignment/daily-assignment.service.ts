@@ -118,8 +118,10 @@ export class DailyAssignmentService {
   }
 
   async findByPersonnelUserId(userId: string): Promise<DailyAssignment[]> {
-    // First find the personnel record for this user
-    const personnel = await this.personnelModel.findOne({ userId }).exec();
+    // A phone and CIN login carries the worker's own _id, an account login the linked userId
+    const personnel = await this.personnelModel
+      .findOne({ $or: [{ _id: userId }, { userId }] })
+      .exec();
     if (!personnel) {
       throw new NotFoundException('Personnel profile not found for this user');
     }

@@ -9,7 +9,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import * as nodemailer from 'nodemailer';
-import { User } from '../user/schemas/user.schema';
+import { User, UserRole } from '../user/schemas/user.schema';
 import { Personnel } from '../personnel/schemas/personnel.schema';
 import {
   RegisterDto,
@@ -135,7 +135,7 @@ export class AuthService {
     const token = this.jwtService.sign({
       sub: personnel._id,
       email: personnel.phone, // Use phone as identifier
-      role: 'PERSONNEL',
+      role: UserRole.PERSONNEL,
       personnelId: personnel._id,
     });
 
@@ -145,7 +145,7 @@ export class AuthService {
         id: personnel._id,
         email: personnel.phone,
         name: personnel.name,
-        role: 'PERSONNEL',
+        role: UserRole.PERSONNEL,
         phone: personnel.phone,
         cin: personnel.cin,
         salary: personnel.salary,
