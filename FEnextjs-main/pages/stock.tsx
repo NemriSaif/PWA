@@ -32,8 +32,8 @@ const StockPage = () => {
       setError(null);
       const data = await offlineGet<StockData>(API_ENDPOINT, 'stock');
       setStock(data);
-    } catch (error) {
-      console.error('Error fetching stock:', error);
+    } catch (error: any) {
+      console.error('Error fetching stock:', error.message);
       setError('Failed to load stock. Please try again.');
     } finally {
       setLoading(false);
@@ -50,7 +50,7 @@ const StockPage = () => {
       setStock(prev => [...prev, response]);
       return { success: true, message: 'Stock added successfully!' };
     } catch (error: any) {
-      console.error('Error adding stock:', error);
+      console.error('Error adding stock:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -67,7 +67,7 @@ const StockPage = () => {
       setStock(prev => prev.map(s => (s._id === data._id ? response : s)));
       return { success: true, message: 'Stock updated successfully!' };
     } catch (error: any) {
-      console.error('Error editing stock:', error);
+      console.error('Error editing stock:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -82,7 +82,7 @@ const StockPage = () => {
       setStock(prev => prev.filter(s => s._id !== id));
       return { success: true, message: 'Stock deleted successfully!' };
     } catch (error: any) {
-      console.error('Error deleting stock:', error);
+      console.error('Error deleting stock:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -113,7 +113,7 @@ const StockPage = () => {
         message: `Successfully added ${quantity} ${currentStock.unit}. New total: ${newQuantity}` 
       };
     } catch (error: any) {
-      console.error('Error topping up stock:', error);
+      console.error('Error topping up stock:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -127,7 +127,7 @@ const StockPage = () => {
       const response = await apiPost('/order', orderData, 'order');
       return { success: true, message: '✅ Order placed successfully!' };
     } catch (error: any) {
-      console.error('Error placing order:', error);
+      console.error('Error placing order:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -145,7 +145,7 @@ const StockPage = () => {
       }, 'order');
       return { success: true, message: '✅ Reorder placed successfully!' };
     } catch (error: any) {
-      console.error('Error placing reorder:', error);
+      console.error('Error placing reorder:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 

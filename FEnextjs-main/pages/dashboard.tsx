@@ -91,8 +91,8 @@ const Dashboard: NextPage = () => {
           ]);
           setStats((s) => ({ ...s, workSites: chantiers.length, activeAssignments: assignments.length }));
         }
-      } catch (error) {
-        console.error('Error fetching stats:', error);
+      } catch (error: any) {
+        console.error('Error fetching stats:', error.message);
       } finally {
         setLoading(false);
       }

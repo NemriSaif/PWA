@@ -37,8 +37,8 @@ const SuppliersPage = () => {
       });
       
       setSuppliers(response.data);
-    } catch (error) {
-      console.error('Error fetching suppliers:', error);
+    } catch (error: any) {
+      console.error('Error fetching suppliers:', error.message);
       setError('Failed to load suppliers. Please try again.');
     } finally {
       setLoading(false);
@@ -65,7 +65,7 @@ const SuppliersPage = () => {
       setSuppliers(prev => [...prev, response.data.user]);
       return { success: true, message: 'Supplier added successfully!' };
     } catch (error: any) {
-      console.error('Error adding supplier:', error);
+      console.error('Error adding supplier:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: false, 
@@ -88,7 +88,7 @@ const SuppliersPage = () => {
       setSuppliers(prev => prev.map(s => (s._id === data._id ? response.data : s)));
       return { success: true, message: 'Supplier updated successfully!' };
     } catch (error: any) {
-      console.error('Error editing supplier:', error);
+      console.error('Error editing supplier:', error.message);
       return { 
         success: false, 
         message: error.message || 'Failed to update supplier'
@@ -108,7 +108,7 @@ const SuppliersPage = () => {
       setSuppliers(prev => prev.filter(s => s._id !== id));
       return { success: true, message: 'Supplier deleted successfully!' };
     } catch (error: any) {
-      console.error('Error deleting supplier:', error);
+      console.error('Error deleting supplier:', error.message);
       return { 
         success: false, 
         message: error.message || 'Failed to delete supplier'

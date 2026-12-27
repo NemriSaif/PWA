@@ -29,8 +29,8 @@ const VehiclesPage = () => {
       setError(null);
       const data = await offlineGet<VehiculeData>(API_ENDPOINT, 'vehicule');
       setVehicles(data);
-    } catch (error) {
-      console.error('Error fetching vehicles:', error);
+    } catch (error: any) {
+      console.error('Error fetching vehicles:', error.message);
       setError('Failed to load vehicles. Please try again.');
     } finally {
       setLoading(false);
@@ -65,7 +65,7 @@ const VehiclesPage = () => {
       setVehicles(prev => [...prev, response]);
       alert('✅ Vehicle added successfully!');
     } catch (error: any) {
-      console.error('Error adding vehicle:', error);
+      console.error('Error adding vehicle:', error.message);
       if (error.message?.includes('queued')) {
         alert('📝 Vehicle will be added when online');
       } else {
@@ -99,7 +99,7 @@ const VehiclesPage = () => {
       setVehicles(prev => prev.map(v => (v._id === data._id ? response : v)));
       alert('✅ Vehicle updated successfully!');
     } catch (error: any) {
-      console.error('Error updating vehicle:', error);
+      console.error('Error updating vehicle:', error.message);
       if (error.message?.includes('queued')) {
         alert('📝 Changes will be saved when online');
       } else {
@@ -114,7 +114,7 @@ const VehiclesPage = () => {
       await apiDelete(`${API_ENDPOINT}/${id}`, 'vehicule');
       setVehicles(prev => prev.filter(v => v._id !== id));
     } catch (error: any) {
-      console.error('Error deleting vehicle:', error);
+      console.error('Error deleting vehicle:', error.message);
       if (error.message?.includes('queued')) {
         alert('📝 Vehicle will be deleted when online');
       } else {

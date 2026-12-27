@@ -29,8 +29,8 @@ export const NotificationsDropdown = () => {
                item.minQuantity && item.quantity <= item.minQuantity
             );
             setLowStockItems(low);
-         } catch (error) {
-            console.error('Error fetching notifications:', error);
+         } catch (error: any) {
+            console.error('Error fetching notifications:', error.message);
          } finally {
             setLoading(false);
          }

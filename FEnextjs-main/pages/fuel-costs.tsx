@@ -31,7 +31,6 @@ const FuelCostsPage = () => {
 
       // Extract all fuel costs from assignments
       const allFuelCosts: FuelCostEntry[] = [];
-      console.log('Processing assignments for fuel costs:', assignments);
       
       assignments.forEach((assignment: any) => {
         if (assignment.fuelCosts && assignment.fuelCosts.length > 0) {
@@ -75,7 +74,7 @@ const FuelCostsPage = () => {
 
       setFuelCosts(allFuelCosts);
     } catch (error: any) {
-      console.error('Error fetching fuel costs:', error);
+      console.error('Error fetching fuel costs:', error.message);
       setError('Failed to load fuel costs. Please ensure the backend is running.');
     } finally {
       setLoading(false);

@@ -42,8 +42,8 @@ const Orders: NextPage = () => {
     try {
       const data = await offlineGet<Order>('/order', 'order');
       setOrders(data);
-    } catch (error) {
-      console.error('Error fetching orders:', error);
+    } catch (error: any) {
+      console.error('Error fetching orders:', error.message);
     } finally {
       setLoading(false);
     }
@@ -66,7 +66,7 @@ const Orders: NextPage = () => {
       if (error.message.includes('queued')) {
         alert('✅ Status update queued for sync');
       } else {
-        console.error('Error updating order:', error);
+        console.error('Error updating order:', error.message);
         alert(error.response?.data?.message || 'Error updating order status');
       }
     }

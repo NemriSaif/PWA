@@ -46,8 +46,8 @@ const WorkSitesPage = () => {
         const data = await offlineGet<WorkSiteData>(API_ENDPOINT, 'chantier');
         setWorkSites(data);
       }
-    } catch (error) {
-      console.error('Error fetching work sites:', error);
+    } catch (error: any) {
+      console.error('Error fetching work sites:', error.message);
       setError('Failed to load work sites. Please try again.');
     } finally {
       setLoading(false);
@@ -68,7 +68,7 @@ const WorkSitesPage = () => {
       setWorkSites(prev => [...prev, response]);
       return { success: true, message: 'Work site added successfully!' };
     } catch (error: any) {
-      console.error('Error adding work site:', error);
+      console.error('Error adding work site:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -89,7 +89,7 @@ const WorkSitesPage = () => {
       setWorkSites(prev => prev.map(w => (w._id === data._id ? response : w)));
       return { success: true, message: 'Work site updated successfully!' };
     } catch (error: any) {
-      console.error('Error editing work site:', error);
+      console.error('Error editing work site:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -104,7 +104,7 @@ const WorkSitesPage = () => {
       setWorkSites(prev => prev.filter(w => w._id !== id));
       return { success: true, message: 'Work site deleted successfully!' };
     } catch (error: any) {
-      console.error('Error deleting work site:', error);
+      console.error('Error deleting work site:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 

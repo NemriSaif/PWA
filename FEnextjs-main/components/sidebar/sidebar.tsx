@@ -31,10 +31,6 @@ export const SidebarWrapper = () => {
    // Get user role and update when it changes (storage events across tabs and route changes)
    useEffect(() => {
       const updateRole = () => {
-         // Debug: Check what's in localStorage
-         const userStr = localStorage.getItem('user');
-         console.log('Sidebar: localStorage user =', userStr);
-         
          const role = getUserRole();
          console.log('Sidebar: User role detected/updated:', role);
          setUserRole(role);

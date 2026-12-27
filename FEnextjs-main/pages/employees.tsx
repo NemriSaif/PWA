@@ -30,8 +30,8 @@ const EmployeesPage = () => {
       setError(null);
       const data = await offlineGet<PersonnelData>(API_ENDPOINT, 'personnel');
       setPersonnel(data);
-    } catch (error) {
-      console.error('Error fetching personnel:', error);
+    } catch (error: any) {
+      console.error('Error fetching personnel:', error.message);
       setError('Failed to load personnel. Please try again.');
     } finally {
       setLoading(false);
@@ -48,7 +48,7 @@ const EmployeesPage = () => {
       setPersonnel(prev => [...prev, response]);
       return { success: true, message: 'Personnel added successfully!' };
     } catch (error: any) {
-      console.error('Error adding personnel:', error);
+      console.error('Error adding personnel:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -65,7 +65,7 @@ const EmployeesPage = () => {
       setPersonnel(prev => prev.map(p => (p._id === data._id ? response : p)));
       return { success: true, message: 'Personnel updated successfully!' };
     } catch (error: any) {
-      console.error('Error editing personnel:', error);
+      console.error('Error editing personnel:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -80,7 +80,7 @@ const EmployeesPage = () => {
       setPersonnel(prev => prev.filter(p => p._id !== id));
       return { success: true, message: 'Personnel deleted successfully!' };
     } catch (error: any) {
-      console.error('Error deleting personnel:', error);
+      console.error('Error deleting personnel:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 
@@ -95,7 +95,7 @@ const EmployeesPage = () => {
       setPersonnel(prev => prev.map(p => (p._id === id ? response : p)));
       return { success: true, message: 'Payment status updated!' };
     } catch (error: any) {
-      console.error('Error updating payment status:', error);
+      console.error('Error updating payment status:', error.message);
       const isQueued = error.message?.includes('queued');
       return { 
         success: isQueued, 

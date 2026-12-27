@@ -51,7 +51,7 @@ export const OrderModal = ({ visible, closeHandler, stockItem }: OrderModalProps
         closeHandler();
         return;
       }
-      console.error('Error creating order', err);
+      console.error('Error creating order', err.message);
       alert(err?.response?.data?.message || err?.message || 'Failed to create order');
     }
   };

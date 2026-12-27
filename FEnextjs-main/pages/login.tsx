@@ -46,11 +46,6 @@ const Login: NextPage = () => {
       localStorage.setItem('token', data.access_token);
       localStorage.setItem('user', JSON.stringify(normalizedUser));
 
-      console.log('Login successful:',  {
-        token: data.access_token?.substring(0, 20) + '...',
-        user: normalizedUser
-      });
-
       // Redirect based on role
       const role = normalizedUser.role;
       if (role === 'personnel') {

@@ -35,8 +35,8 @@ export const PlaceOrderModal = ({ visible, closeHandler, onOrderPlaced }: any) =
       setLoading(true);
       const data = await offlineGet<Stock>('/stock/suppliers/all', 'stock');
       setSuppliersStock(data);
-    } catch (error) {
-      console.error('Error fetching suppliers stock:', error);
+    } catch (error: any) {
+      console.error('Error fetching suppliers stock:', error.message);
     } finally {
       setLoading(false);
     }
