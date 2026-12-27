@@ -36,8 +36,8 @@ export const OfflineIndicator = () => {
     <Box
       css={{
         position: 'fixed',
-        top: '10px',
-        right: '10px',
+        bottom: '84px',
+        right: '20px',
         zIndex: 9999,
         background: isOnline ? '$success' : '$error',
         color: 'white',
