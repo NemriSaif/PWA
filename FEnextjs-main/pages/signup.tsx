@@ -63,7 +63,7 @@ const Signup: NextPage = () => {
       
       // Store token and user info
       localStorage.setItem('token', data.access_token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.setItem('user', JSON.stringify({ ...data.user, _id: data.user.id }));
 
       // Redirect to dashboard
       router.push('/dashboard');

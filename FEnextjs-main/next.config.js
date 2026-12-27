@@ -2,6 +2,8 @@ const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
   skipWaiting: true,
+  // A reload on reconnect cuts off the send in flight, so that change would go out twice.
+  reloadOnOnline: false,
   disable: process.env.NODE_ENV === 'development',
   runtimeCaching: [
     {

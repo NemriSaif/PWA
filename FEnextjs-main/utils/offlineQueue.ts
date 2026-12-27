@@ -3,6 +3,7 @@
 // Syncs them automatically when connection returns
 
 import { initDB } from './offlineStorage';
+import { getUserFromStorage } from './auth';
 
 const QUEUE_STORE = 'pending_operations';
 
@@ -26,14 +27,15 @@ export interface PendingOperation {
   endpoint: string;
   data?: any;
   timestamp: string;
-  status: 'pending' | 'syncing' | 'failed';
+  status: 'pending' | 'failed';
   tempId?: string; // Temporary ID for new items
   retries: number;
   error?: string;
+  userId?: string;
 }
 
 // Add operation to queue
-export const addToQueue = async (operation: Omit<PendingOperation, 'id' | 'timestamp' | 'status' | 'retries'>): Promise<string> => {
+export const addToQueue = async (operation: Omit<PendingOperation, 'id' | 'timestamp' | 'status' | 'retries' | 'userId'>): Promise<string> => {
   const db = await initDB();
   const transaction = db.transaction(QUEUE_STORE, 'readwrite');
   const store = transaction.objectStore(QUEUE_STORE);
@@ -44,13 +46,13 @@ export const addToQueue = async (operation: Omit<PendingOperation, 'id' | 'times
     timestamp: new Date().toISOString(),
     status: 'pending',
     retries: 0,
+    userId: getUserFromStorage()?._id,
   };
   
   store.put(queueItem);
   
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => {
-      console.log('✅ Operation queued:', queueItem);
       resolve(queueItem.id);
     };
     transaction.onerror = () => reject(transaction.error);
@@ -111,10 +113,21 @@ export const updateOperationStatus = async (
   });
 };
 
+// The signed-in user's pending operations, oldest first
+export const getPendingOperations = async (): Promise<PendingOperation[]> => {
+  const userId = getUserFromStorage()?._id;
+  if (!userId) return [];
+
+  const queue = await getQueue();
+  return queue
+    .filter(op => op.status === 'pending' && op.userId === userId)
+    .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+};
+
 // Get queue count
 export const getQueueCount = async (): Promise<number> => {
-  const queue = await getQueue();
-  return queue.filter(op => op.status === 'pending').length;
+  const pending = await getPendingOperations();
+  return pending.length;
 };
 
 // Clear all operations (use with caution)

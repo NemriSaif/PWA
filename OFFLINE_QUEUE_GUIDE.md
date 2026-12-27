@@ -13,9 +13,9 @@ The offline queue system allows users to continue creating, updating, and deleti
    - Tracks operation status and retry count
 
 2. **syncEngine.ts** - Sync Engine
-   - Processes pending operations when online
-   - Auto-syncs on connection restore
-   - Refreshes cache after successful syncs
+   - Sends the signed-in user's pending operations with their token
+   - Runs when the connection returns and on every page change
+   - Runs in one tab at a time, so open tabs do not send the same change
    - Shows notifications on sync completion
 
 3. **apiClient.ts** - API Wrapper (Enhanced)
@@ -44,7 +44,8 @@ The offline queue system allows users to continue creating, updating, and deleti
      data: { ... },
      status: 'pending',
      retries: 0,
-     timestamp: '2024-01-01T00:00:00.000Z'
+     timestamp: '2024-01-01T00:00:00.000Z',
+     userId: 'id of the signed-in user'
    }
    ```
 4. User sees: "📝 Operation queued for sync when online"
@@ -53,21 +54,18 @@ The offline queue system allows users to continue creating, updating, and deleti
 ### When Connection Returns
 
 1. Sync engine detects online event
-2. Retrieves all pending operations from queue
+2. Retrieves the signed-in user's pending operations from queue
 3. Processes each operation in FIFO order:
-   - Sets status to 'syncing'
    - Executes HTTP request (POST/PATCH/DELETE)
    - On success: removes from queue
-   - On failure: marks as 'failed', increments retry count
-4. Refreshes all cache stores after successful syncs
-5. Shows notification with sync results
+   - No answer, or 401, 408, 429, 502, 503, 504: stops and keeps the rest pending
+   - Any other error: marks as 'failed' with the server's message
+4. Shows notification with sync results
 
 ### Auto-Retry Logic
 
-- Failed operations remain in queue
-- Retry count increments on each failure
-- Max retries: 3
-- After 3 failures: operation kept in queue but no more auto-retry
+- Pending operations are sent again on the next page change or when the connection returns
+- Failed operations remain in queue and are not sent again
 
 ## Usage in Pages
 
@@ -124,9 +122,9 @@ const handleDelete = async (id) => {
 7. Go back online
 8. **Expected**:
    - Queue indicator changes to "Syncing 1 pending operation..."
-   - Alert: "✅ Synced 1 pending changes!"
+   - Alert: "✅ Synced 1 operations!"
    - Queue indicator disappears
-   - New work site appears in list
+   - New work site appears after a reload
 
 ### Test Scenario 2: Multiple Queued Operations
 1. Go offline
@@ -135,7 +133,7 @@ const handleDelete = async (id) => {
 4. Delete 1 item
 5. **Expected**: Queue indicator shows "6 operations queued (offline)"
 6. Go back online
-7. **Expected**: All 6 operations sync in order, caches refresh
+7. **Expected**: All 6 operations sync in order
 
 ### Test Scenario 3: Failed Sync
 1. Go offline
@@ -144,8 +142,7 @@ const handleDelete = async (id) => {
 4. **Expected**: 
    - Operation fails
    - Status set to 'failed' with error message
-   - Alert: "⚠️ 1 operations failed to sync"
-   - Queue indicator shows failed count
+   - Alert: "⚠️ 1 operations failed"
 
 ## Monitoring
 
@@ -155,7 +152,7 @@ const handleDelete = async (id) => {
 // Open browser console
 
 // Check pending operations count
-const queue = await window.indexedDB.open('GMS_Offline_DB', 3);
+const queue = await window.indexedDB.open('GMS_Offline_DB');
 queue.onsuccess = (e) => {
   const db = e.target.result;
   const tx = db.transaction('pending_operations', 'readonly');
@@ -170,17 +167,17 @@ queue.onsuccess = (e) => {
 ```javascript
 // Import and run sync manually
 import { syncQueue } from './utils/syncEngine';
-const result = await syncQueue();
-console.log('Sync result:', result);
+await syncQueue();
 ```
 
 ## Limitations
 
 1. **No Optimistic UI Updates**: Queued items don't appear in UI until synced
 2. **No Conflict Resolution**: Last write wins (no merge strategy)
-3. **Max 3 Retries**: Failed operations stop auto-retrying after 3 attempts
+3. **No Retry Of Refused Changes**: Failed operations stay in the queue
 4. **No Priority Queue**: Operations processed in FIFO order
 5. **No Partial Sync**: All-or-nothing per operation
+6. **A Change Can Be Sent Twice**: If the server handled it but no answer arrived (timeout, lost connection, closed tab), it is sent again
 
 ## Future Enhancements
 
@@ -211,15 +208,15 @@ console.log('Sync result:', result);
 |----------|----------|
 | Network offline | Queue operation, show queued message |
 | Invalid data | Sync fails, mark as failed, show error |
-| Server error (500) | Retry up to 3 times, then keep in queue |
-| Auth error (401) | Mark as failed immediately (no retry) |
+| Server error (500) | Mark as failed, show error |
+| Server not reachable (502, 503, 504) | Keep pending, send again later |
+| Auth error (401) | Keep pending, send after the next sign-in |
 | Not found (404) | Mark as failed (item may have been deleted) |
 
 ## Performance
 
 - **Queue Size**: No hard limit (browser storage quota applies)
 - **Sync Speed**: ~100-200ms per operation (sequential)
-- **Cache Refresh**: ~500ms total for all 6 entity types
 - **UI Update**: Real-time (5-second polling interval)
 
 ## Troubleshooting

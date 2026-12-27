@@ -70,9 +70,9 @@ export const offlineGet = async <T = any>(
       const cachedData = await getFromOfflineStorage(storeName);
       return cachedData as T[];
     }
-  } catch (error) {
+  } catch (error: any) {
     // Network error: fallback to cache
-    console.warn(`⚠️ Network error, loading ${entityType} from cache`, error);
+    console.warn(`⚠️ Network error, loading ${entityType} from cache`, error.message);
     const cachedData = await getFromOfflineStorage(storeName);
     
     if (cachedData.length === 0) {

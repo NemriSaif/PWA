@@ -7,6 +7,7 @@ import {Layout} from '../components/layout/layout';
 import QueueIndicator from '../components/offline-queue/QueueIndicator';
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { syncQueue } from '../utils/syncEngine';
 
 const lightTheme = createTheme({
    type: 'light',
@@ -30,12 +31,10 @@ function MyApp({Component, pageProps}: AppProps) {
    const isPublicPage = publicPages.includes(router.pathname);
 
    useEffect(() => {
-      // Initialize SIMPLE sync engine (auto-sync on online event)
-      if (typeof window !== 'undefined') {
-         // Use the ultra-simple version to avoid _ is not defined error
-         import('../utils/simpleSyncEngine');
-      }
-   }, []);
+      syncQueue();
+      window.addEventListener('online', syncQueue);
+      return () => window.removeEventListener('online', syncQueue);
+   }, [router.pathname]);
 
    return (
       <NextThemesProvider

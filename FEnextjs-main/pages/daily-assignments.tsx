@@ -100,8 +100,8 @@ const DailyAssignmentsPage = () => {
         setChantiers(chantiersData);
         setStock(stockData);
       }
-    } catch (error) {
-      console.error('Error fetching data:', error);
+    } catch (error: any) {
+      console.error('Error fetching data:', error.message);
       setError('Failed to load data. Please try again.');
     } finally {
       setLoading(false);
@@ -132,14 +132,14 @@ const DailyAssignmentsPage = () => {
                 { quantityUsed: usage.quantityUsed },
                 'stock'
               );
-              console.log('✅ Stock consumed successfully:', updatedStock);
               // Update local stock state
               setStock(prev => prev.map(s => 
                 s._id === usage.stockId ? updatedStock : s
               ));
             } catch (stockError: any) {
-              console.error('❌ Error consuming stock:', stockError);
-              console.error('📄 Stock error details:', stockError.response?.data);
+              // A queued use is not a failure: the other uses and the assignment must queue too
+              if (stockError.message?.includes('queued')) continue;
+              console.error('❌ Error consuming stock:', stockError.message);
               throw new Error(`Failed to consume stock: ${stockError.response?.data?.message || stockError.message}`);
             }
           }
@@ -150,13 +150,10 @@ const DailyAssignmentsPage = () => {
       const { stockUsage, ...assignmentData } = data;
       console.log('📝 Creating assignment without stockUsage field...');
       const response = await apiPost<DailyAssignmentData>('/daily-assignment', assignmentData, 'daily-assignment');
-      console.log('✅ Assignment created successfully:', response);
       setAssignments(prev => [response, ...prev]);
       return { success: true, message: 'Assignment created successfully!' };
     } catch (error: any) {
-      console.error('❌ Error creating assignment:', error);
-      console.error('📄 Full error:', error);
-      console.error('📄 Error response:', error.response?.data);
+      console.error('❌ Error creating assignment:', error.message);
       const isQueued = error.message?.includes('queued');
       return {
         success: isQueued,
@@ -177,7 +174,7 @@ const DailyAssignmentsPage = () => {
       setAssignments(prev => prev.map(a => (a._id === data._id ? response : a)));
       return { success: true, message: 'Assignment updated successfully!' };
     } catch (error: any) {
-      console.error('Error updating assignment:', error);
+      console.error('Error updating assignment:', error.message);
       const isQueued = error.message?.includes('queued');
       return {
         success: isQueued,
@@ -192,7 +189,7 @@ const DailyAssignmentsPage = () => {
       setAssignments(prev => prev.filter(a => a._id !== id));
       return { success: true, message: 'Assignment deleted successfully!' };
     } catch (error: any) {
-      console.error('Error deleting assignment:', error);
+      console.error('Error deleting assignment:', error.message);
       const isQueued = error.message?.includes('queued');
       return {
         success: isQueued,
@@ -211,7 +208,7 @@ const DailyAssignmentsPage = () => {
       setAssignments(prev => prev.map(a => (a._id === assignmentId ? response : a)));
       return { success: true, message: 'Personnel marked as paid!' };
     } catch (error: any) {
-      console.error('Error marking as paid:', error);
+      console.error('Error marking as paid:', error.message);
       const isQueued = error.message?.includes('queued');
       return {
         success: isQueued,

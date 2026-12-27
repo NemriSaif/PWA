@@ -1,187 +1,68 @@
-// Sync Engine for Offline Queue
-// Processes pending operations when connection returns
+// Sends the changes queued while offline
+import apiClient from './apiClient';
+import { getUserFromStorage } from './auth';
+import { getPendingOperations, removeFromQueue, updateOperationStatus, PendingOperation } from './offlineQueue';
+import { isOnline } from './offlineStorage';
 
-import { getQueue, removeFromQueue, updateOperationStatus, PendingOperation } from './offlineQueue';
-import { saveToOfflineStorage, getStoreName } from './offlineStorage';
+// Answers that say nothing about the change itself, so it is worth sending again
+const RETRY_LATER_STATUSES = [401, 408, 429, 502, 503, 504];
 
-// Hardcode API URL to avoid any env variable issues
-const API_BASE_URL = 'http://localhost:3001';
-
-// Simple fetch wrapper to avoid axios/webpack issues
-const syncFetch = async (endpoint: string, method: string, data?: any) => {
-  const url = API_BASE_URL + endpoint;
-  const options: RequestInit = {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-  };
-  
-  if (data && (method === 'POST' || method === 'PATCH')) {
-    options.body = JSON.stringify(data);
-  }
-  
-  const response = await fetch(url, options);
-  
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(errorText || 'Request failed');
-  }
-  
-  if (method !== 'DELETE') {
-    return await response.json();
+const send = ({ type, endpoint, data }: PendingOperation) => {
+  switch (type) {
+    case 'CREATE':
+      return apiClient.post(endpoint, data);
+    case 'UPDATE':
+      return apiClient.patch(endpoint, data);
+    case 'DELETE':
+      return apiClient.delete(endpoint);
   }
 };
 
-// Ultra-simple logging - no spreads, no fancy features
-const safeLog = (msg: string, a?: any, b?: any, c?: any) => {
-  try {
-    if (c !== undefined) console.log(msg, String(a), String(b), String(c));
-    else if (b !== undefined) console.log(msg, String(a), String(b));
-    else if (a !== undefined) console.log(msg, String(a));
-    else console.log(msg);
-  } catch {
-    // swallow
-  }
-};
+const sendPendingOperations = async () => {
+  const operations = await getPendingOperations();
+  let successful = 0;
+  let failed = 0;
 
-const safeError = (msg: string, err?: any) => {
-  try {
-    if (err) console.error(msg, String(err));
-    else console.error(msg);
-  } catch {
-    // swallow
-  }
-};
+  for (const operation of operations) {
+    // Another tab can switch accounts while a long queue is being sent
+    if (getUserFromStorage()?._id !== operation.userId) break;
 
-const safeWarn = (msg: string, a?: any, b?: any) => {
-  try {
-    if (b !== undefined) console.warn(msg, String(a), String(b));
-    else if (a !== undefined) console.warn(msg, String(a));
-    else console.warn(msg);
-  } catch {
-    // swallow
-  }
-};
-
-export interface SyncResult {
-  total: number;
-  successful: number;
-  failed: number;
-  errors: Array<{ operation: PendingOperation; error: string }>;
-}
-
-// Sync all pending operations
-export const syncQueue = async (): Promise<SyncResult> => {
-  const queue = await getQueue();
-  const pendingOps = queue.filter(op => op.status === 'pending');
-  
-  safeLog('🔄 Syncing pending operations count:', pendingOps.length);
-  
-  const result: SyncResult = {
-    total: pendingOps.length,
-    successful: 0,
-    failed: 0,
-    errors: [],
-  };
-  
-  // Process operations in order (FIFO)
-  for (const operation of pendingOps) {
     try {
-      await updateOperationStatus(operation.id, 'syncing');
-      
-      safeLog('🔄 Syncing operation:', operation.type, operation.entityType, operation.endpoint);
-      
-      // Execute the operation with native fetch
-      try {
-        switch (operation.type) {
-          case 'CREATE':
-            await syncFetch(operation.endpoint, 'POST', operation.data);
-            break;
-          case 'UPDATE':
-            await syncFetch(operation.endpoint, 'PATCH', operation.data);
-            break;
-          case 'DELETE':
-            await syncFetch(operation.endpoint, 'DELETE');
-            break;
-        }
-      } catch (fetchError: any) {
-        // Re-throw with clean message
-        throw new Error(fetchError.message || 'Network request failed');
-      }
-      
-      // Success: remove from queue
+      await send(operation);
       await removeFromQueue(operation.id);
-      result.successful++;
-      
-      safeLog('✅ Synced:', operation.type, operation.entityType);
-      
+      successful++;
     } catch (error: any) {
-      // Failure: mark as failed
-      const errorMsg = error.message || 'Unknown error';
-      safeError('❌ Failed to sync operation:', errorMsg);
-      safeLog('Failed operation:', operation.type, operation.entityType, operation.endpoint);
-      
-      await updateOperationStatus(operation.id, 'failed', errorMsg);
-      result.failed++;
-      result.errors.push({ operation, error: errorMsg });
-      
-      // Stop syncing if too many retries
-      if (operation.retries >= 3) {
-        safeWarn('⚠️ Operation exceeded retry limit, keeping in queue');
-      }
+      const response = error.response;
+      if (!response || RETRY_LATER_STATUSES.includes(response.status)) break;
+
+      const message = String(response.data?.message || error.message);
+      await updateOperationStatus(operation.id, 'failed', message);
+      failed++;
     }
   }
-  
-  // Refresh cache after successful syncs
+
+  const stoppedEarly = successful + failed < operations.length;
+  return { successful, failed, stoppedEarly };
+};
+
+export const syncQueue = async (): Promise<void> => {
+  // Without a token every request answers 401, which reloads /login in a loop
+  if (!isOnline() || !localStorage.getItem('token')) return;
+
+  // One run at a time, so two open tabs do not send the same change
+  const result = await navigator.locks.request('offline-sync', { ifAvailable: true }, async (lock) =>
+    lock ? sendPendingOperations() : undefined
+  );
+  if (!result) return;
+
   if (result.successful > 0) {
-    safeLog('🔄 Refreshing cache after successful syncs:', result.successful);
-    await refreshAllCaches();
+    alert('✅ Synced ' + result.successful + ' operations!');
   }
-  
-  return result;
-};
-
-// Refresh all entity caches from server
-const refreshAllCaches = async () => {
-  const entityTypes = ['chantier', 'personnel', 'vehicule', 'daily-assignment', 'stock'] as const;
-  const endpoints = ['/chantier', '/personnel', '/vehicule', '/daily-assignment', '/stock'];
-  
-  for (let i = 0; i < entityTypes.length; i++) {
-    try {
-      const data = await syncFetch(endpoints[i], 'GET');
-      const storeName = getStoreName(entityTypes[i]);
-      await saveToOfflineStorage(storeName, data);
-      safeLog('✅ Refreshed cache for:', entityTypes[i]);
-    } catch (error) {
-      safeWarn('⚠️ Failed to refresh cache for:', entityTypes[i], error);
-    }
+  if (result.failed > 0) {
+    alert('⚠️ ' + result.failed + ' operations failed');
+  }
+  // Show what was just sent; a run that stopped early may have no network to reload with
+  if (result.successful > 0 && !result.stoppedEarly) {
+    window.location.reload();
   }
 };
-
-// Auto-sync when coming back online
-if (typeof window !== 'undefined') {
-  window.addEventListener('online', async () => {
-    safeLog('🌐 Connection restored! Starting auto-sync...');
-    
-    try {
-      const result = await syncQueue();
-      
-      if (result.total === 0) {
-        safeLog('ℹ️ No pending operations to sync');
-        return;
-      }
-      
-      if (result.successful > 0) {
-        // Show success notification
-        alert(`✅ Synced ${result.successful} pending changes!`);
-      }
-      
-      if (result.failed > 0) {
-        // Show error notification
-        alert(`⚠️ ${result.failed} operations failed to sync. Please check and retry.`);
-      }
-      
-    } catch (error) {
-      safeError('❌ Auto-sync failed:', error);
-    }
-  });
-}
