@@ -3,7 +3,7 @@ import axios, { AxiosRequestConfig } from 'axios';
 import { saveToOfflineStorage, getFromOfflineStorage, isOnline, getStoreName } from './offlineStorage';
 import { addToQueue } from './offlineQueue';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 // Create axios instance
 const apiClient = axios.create({

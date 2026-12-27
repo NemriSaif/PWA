@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import {
   Injectable,
   UnauthorizedException,
@@ -17,6 +18,9 @@ import {
   ForgotPasswordDto,
   ResetPasswordDto,
 } from './dto/auth.dto';
+
+const hashToken = (token: string) =>
+  createHash('sha256').update(token).digest('hex');
 
 @Injectable()
 export class AuthService {
@@ -163,8 +167,8 @@ export class AuthService {
     }
 
     // Generate reset token
-    const resetToken = Math.random().toString(36).substring(2, 15);
-    user.resetPasswordToken = resetToken;
+    const resetToken = randomBytes(32).toString('hex');
+    user.resetPasswordToken = hashToken(resetToken);
     user.resetPasswordExpires = new Date(Date.now() + 3600000); // 1 hour
 
     await user.save();
@@ -191,10 +195,12 @@ export class AuthService {
   async resetPassword(resetPasswordDto: ResetPasswordDto) {
     const { token, newPassword } = resetPasswordDto;
 
-    const user = await this.userModel.findOne({
-      resetPasswordToken: token,
-      resetPasswordExpires: { $gt: new Date() },
-    });
+    const user = await this.userModel
+      .findOne({
+        resetPasswordToken: hashToken(token),
+        resetPasswordExpires: { $gt: new Date() },
+      })
+      .select('+resetPasswordToken +resetPasswordExpires');
 
     if (!user) {
       throw new BadRequestException('Invalid or expired reset token');

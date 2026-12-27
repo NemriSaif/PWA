@@ -38,7 +38,7 @@ describe('Worker sign-in', () => {
   const jwtService = new JwtService({ secret: 'test-secret' });
   const userModel = {
     findOne: async () => null,
-    findById: async () => account,
+    findById: () => ({ select: async () => account }),
   };
   const personnelModel = {
     findOne: async () => worker,

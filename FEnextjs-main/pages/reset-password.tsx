@@ -2,6 +2,7 @@ import type { NextPage } from 'next';
 import React, { useState } from 'react';
 import { Card, Text, Input, Button, Loading, Link } from '@nextui-org/react';
 import { Box } from '../components/styles/box';
+import { API_BASE_URL } from '../utils/apiClient';
 import { useRouter } from 'next/router';
 
 const ResetPassword: NextPage = () => {
@@ -36,7 +37,7 @@ const ResetPassword: NextPage = () => {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:4000/auth/reset-password', {
+      const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

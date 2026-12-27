@@ -27,10 +27,10 @@ export class User extends Document {
   @Prop()
   company?: string;
 
-  @Prop({ default: null })
+  @Prop({ default: null, select: false })
   resetPasswordToken?: string;
 
-  @Prop({ default: null })
+  @Prop({ default: null, select: false })
   resetPasswordExpires?: Date;
 
   @Prop({ default: true })

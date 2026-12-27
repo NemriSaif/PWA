@@ -39,7 +39,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     // Regular user login
-    const user = await this.userModel.findById(payload.sub);
+    const user = await this.userModel.findById(payload.sub).select('-password');
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
