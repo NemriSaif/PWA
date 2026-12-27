@@ -240,7 +240,7 @@ export const DailyAssignments = ({
             <Text h4 css={{ m: 0 }}>
               {stats.todayAssignments}
             </Text>
-            <Text css={{ fontSize: '$sm', color: '$accents7' }}>Today;s Assignments</Text>
+            <Text css={{ fontSize: '$sm', color: '$accents7' }}>Today&apos;s Assignments</Text>
           </Card>
         </Grid>
         <Grid xs={12} sm={6} md={3}>

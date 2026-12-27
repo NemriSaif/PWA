@@ -113,7 +113,7 @@ export const StockList = ({ stock, onAdd, onEdit, onDelete, onRefresh, onTopUp, 
                 </Table.Cell>
                 <Table.Cell>{item.unit || '-'}</Table.Cell>
                 <Table.Cell>
-                  <Text b>{item.price ? `$${item.price}` : '-'}</Text>
+                  <Text b>{item.price ? `${item.price} TND` : '-'}</Text>
                 </Table.Cell>
                 <Table.Cell>{item.category || '-'}</Table.Cell>
                 <Table.Cell>{item.owner?.name || item.fournisseur?.name || '-'}</Table.Cell>
